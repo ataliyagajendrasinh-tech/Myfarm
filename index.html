@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ગજેન્દ્ર અટાલિયા - ખેડૂતનો ડિજિટલ સાથી</title>
+    <style>
+        :root { --primary: #2e7d32; --income: #1976d2; --expense: #d32f2f; --diary: #6d4c41; --bg: #f0f4f0; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); margin: 0; padding: 0; }
+        header, footer { background: var(--primary); color: white; text-align: center; padding: 15px; }
+        .container { max-width: 600px; margin: 10px auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        .tabs { display: flex; background: #e8f5e9; border-bottom: 2px solid var(--primary); overflow-x: auto; }
+        .tab { flex: 1; padding: 12px 5px; text-align: center; cursor: pointer; font-weight: bold; color: #555; white-space: nowrap; font-size: 14px; }
+        .tab.active { background: var(--primary); color: white; }
+
+        .content { padding: 15px; display: none; }
+        .content.active { display: block; }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 4px; font-weight: bold; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        
+        .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-income { background: var(--income); }
+        .btn-expense { background: var(--expense); }
+        .btn-diary { background: var(--diary); }
+
+        .report-card { background: #fffde7; padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #fbc02d; text-align: center; }
+        .history-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+        .tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; color: white; text-transform: uppercase; }
+        .farm-badge { background: #eee; font-size: 11px; padding: 2px 5px; border-radius: 4px; color: #333; border: 1px solid #ddd; }
+        
+        .links-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+        .link-btn { background: #fff; border: 1px solid #ddd; padding: 8px; text-align: center; text-decoration: none; color: #2e7d32; font-size: 12px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 style="margin:0; font-size: 20px;">ગજેન્દ્ર અટાલિયા - ખેડૂતનો ડિજિટલ સાથી</h1>
+</header>
+
+<div class="links-grid">
+    <a href="https://ikhedut.gujarat.gov.in/" target="_blank" class="link-btn">આઈ ખેડૂત</a>
+    <a href="https://anyror.gujarat.gov.in/" target="_blank" class="link-btn">AnyROR</a>
+    <a href="https://mausam.imd.gov.in/" target="_blank" class="link-btn">હવામાન</a>
+    <a href="https://www.youtube.com/@ગજેન્દ્રઆટાલિયા" target="_blank" class="link-btn" style="color:red;">YouTube</a>
+</div>
+
+<div class="container">
+    <div class="tabs">
+        <div class="tab active" onclick="openTab(event, 'incomeTab')">આવક</div>
+        <div class="tab" onclick="openTab(event, 'expenseTab')">ખર્ચ</div>
+        <div class="tab" onclick="openTab(event, 'workTab')">ખેતી કામ</div>
+        <div class="tab" onclick="openTab(event, 'reportTab')">રીપોર્ટ</div>
+    </div>
+
+    <div style="padding: 10px 15px 0 15px; background: #f9f9f9;">
+        <label style="font-size: 12px; color: #666;">હાલનું ખેતર પસંદ કરો:</label>
+        <select id="currentFarm" style="padding: 5px; font-size: 14px; background: #fffbe6;">
+            <option value="ખેતર-૧">ખેતર - ૧</option>
+            <option value="ખેતર-૨">ખેતર - ૨</option>
+            <option value="ખેતર-૩">ખેતર - ૩</option>
+            <option value="ખેતર-૪">ખેતર - ૪</option>
+            <option value="ખેતર-૫">ખેતર - ૫</option>
+        </select>
+    </div>
+
+    <div id="incomeTab" class="content active">
+        <div class="form-group"><label>તારીખ</label><input type="date" id="incDate"></div>
+        <div class="form-group"><label>વિગત (દા.ત. કપાસ વેચાણ)</label><input type="text" id="incDesc"></div>
+        <div class="form-group"><label>રકમ (₹)</label><input type="number" id="incAmt"></div>
+        <button class="btn btn-income" onclick="saveEntry('income')">આવક જમા કરો</button>
+    </div>
+
+    <div id="expenseTab" class="content">
+        <div class="form-group"><label>તારીખ</label><input type="date" id="expDate"></div>
+        <div class="form-group">
+            <label>ખર્ચનો પ્રકાર</label>
+            <select id="expCat">
+                <option value="બિયારણ">બિયારણ</option>
+                <option value="ખાતર">ખાતર</option>
+                <option value="દવા">દવા છંટકાવ</option>
+                <option value="મજૂરી">મજૂરી</option>
+                <option value="અન્ય">અન્ય ખર્ચ</option>
+            </select>
+        </div>
+        <div class="form-group"><label>ખર્ચની વિગત</label><input type="text" id="expDesc" placeholder="દા.ત. ટ્રેક્ટર ભાડું"></div>
+        <div class="form-group"><label>રકમ (₹)</label><input type="number" id="expAmt"></div>
+        <button class="btn btn-expense" onclick="saveEntry('expense')">ખર્ચ ઉધારો</button>
+    </div>
+
+    <div id="workTab" class="content">
+        <div class="form-group"><label>તારીખ</label><input type="date" id="workDate"></div>
+        <div class="form-group">
+            <label>કામનો પ્રકાર</label>
+            <select id="workCat">
+                <option value="વાવણી">વાવણી</option>
+                <option value="પિયત">પિયત</option>
+                <option value="દવા છંટકાવ">દવા છંટકાવ</option>
+                <option value="ખાતર નાખ્યું">ખાતર નાખ્યું</option>
+            </select>
+        </div>
+        <div class="form-group"><label>વિગત (કયો પાક / કેટલા કલાક?)</label><input type="text" id="workDesc"></div>
+        <button class="btn btn-diary" onclick="saveEntry('work')">કામની નોંધ કરો</button>
+    </div>
+
+    <div id="reportTab" class="content">
+        <div class="form-group">
+            <label>ખેતર મુજબ ફિલ્ટર કરો:</label>
+            <select id="filterFarm" onchange="updateReport()">
+                <option value="બધા">બધા ખેતર</option>
+                <option value="ખેતર-૧">ખેતર - ૧</option>
+                <option value="ખેતર-૨">ખેતર - ૨</option>
+                <option value="ખેતર-૩">ખેતર - ૩</option>
+                <option value="ખેતર-૪">ખેતર - ૪</option>
+                <option value="ખેતર-૫">ખેતર - ૫</option>
+            </select>
+        </div>
+        <div class="report-card">
+            <div style="display:flex; justify-content: space-around;">
+                <div>આવક: <br><span id="repInc" style="color:var(--income); font-weight:bold;">₹0</span></div>
+                <div>ખર્ચ: <br><span id="repExp" style="color:var(--expense); font-weight:bold;">₹0</span></div>
+            </div>
+            <hr>
+            <div>ચોખ્ખો નફો: <span id="repNet" style="font-size:20px; font-weight:bold; color:var(--primary);">₹0</span></div>
+        </div>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<footer>
+    <strong>ગજેન્દ્રસિંહ અટાલિયા - ખેડૂત મિત્ર ડિજિટલ સેવા</strong>
+</footer>
+
+<script>
+    document.querySelectorAll('input[type="date"]').forEach(el => el.valueAsDate = new Date());
+
+    function openTab(evt, tabName) {
+        let contents = document.getElementsByClassName("content");
+        for (let i = 0; i < contents.length; i++) contents[i].classList.remove("active");
+        let tabs = document.getElementsByClassName("tab");
+        for (let i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+        if(tabName === 'reportTab') updateReport();
+    }
+
+    function saveEntry(type) {
+        let date, desc, amt = 0;
+        const farm = document.getElementById('currentFarm').value;
+
+        if(type === 'income') {
+            date = document.getElementById('incDate').value;
+            desc = document.getElementById('incDesc').value;
+            amt = Number(document.getElementById('incAmt').value);
+        } else if(type === 'expense') {
+            date = document.getElementById('expDate').value;
+            desc = document.getElementById('expCat').value + (document.getElementById('expDesc').value ? " (" + document.getElementById('expDesc').value + ")" : "");
+            amt = Number(document.getElementById('expAmt').value);
+        } else {
+            date = document.getElementById('workDate').value;
+            desc = document.getElementById('workCat').value + ": " + document.getElementById('workDesc').value;
+            amt = 0;
+        }
+
+        if(!date || !desc) { alert("વિગત ભરો"); return; }
+
+        const entry = { type, date, desc, amt, farm };
+        let data = JSON.parse(localStorage.getItem('farmMultiData')) || [];
+        data.unshift(entry);
+        localStorage.setItem('farmMultiData', JSON.stringify(data));
+        alert(farm + " માટે નોંધ સેવ થઈ ગઈ!");
+        
+        if(type === 'expense') document.getElementById('expDesc').value = '';
+        if(type === 'income') document.getElementById('incDesc').value = '';
+        if(type === 'work') document.getElementById('workDesc').value = '';
+    }
+
+    function updateReport() {
+        let data = JSON.parse(localStorage.getItem('farmMultiData')) || [];
+        const filter = document.getElementById('filterFarm').value;
+        let tInc = 0, tExp = 0, listHtml = "";
+
+        data.forEach((item, index) => {
+            if(filter !== "બધા" && item.farm !== filter) return;
+
+            if(item.type === 'income') tInc += item.amt;
+            if(item.type === 'expense') tExp += item.amt;
+
+            let bgColor = item.type === 'income' ? 'var(--income)' : (item.type === 'expense' ? 'var(--expense)' : 'var(--diary)');
+            let typeText = item.type === 'income' ? 'આવક' : (item.type === 'expense' ? 'ખર્ચ' : 'કામ');
+
+            listHtml += `
+                <div class="history-item">
+                    <div style="flex:1.2">
+                        <span class="tag" style="background:${bgColor}">${typeText}</span><br>
+                        <small style="color:#666">${item.date}</small><br>
+                        <span class="farm-badge">${item.farm}</span>
+                    </div>
+                    <div style="flex:2; font-size:13px; padding: 0 5px;">${item.desc}</div>
+                    <div style="flex:1; text-align:right; font-weight:bold; color:${bgColor}">
+                        ${item.amt > 0 ? '₹'+item.amt : '-'}
+                    </div>
+                    <div style="padding-left:10px; cursor:pointer;" onclick="deleteItem(${index})">🗑️</div>
+                </div>`;
+        });
+
+        document.getElementById('repInc').innerText = "₹" + tInc;
+        document.getElementById('repExp').innerText = "₹" + tExp;
+        document.getElementById('repNet').innerText = "₹" + (tInc - tExp);
+        document.getElementById('historyList').innerHTML = listHtml;
+    }
+
+    function deleteItem(index) {
+        if(confirm("શું તમે આ નોંધ કાઢી નાખવા માંગો છો?")) {
+            let data = JSON.parse(localStorage.getItem('farmMultiData'));
+            data.splice(index, 1);
+            localStorage.setItem('farmMultiData', JSON.stringify(data));
+            updateReport();
+        }
+    }
+    updateReport();
+</script>
+</body>
+</html>
